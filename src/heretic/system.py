@@ -24,7 +24,6 @@ from accelerate.utils import (
     is_xpu_available,
 )
 
-
 DRIVER_TIMEOUT_SECONDS = 5
 
 
