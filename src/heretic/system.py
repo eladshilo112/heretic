@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
+# AI Nation, 2026-12-07: bound external driver probes and handle inaccessible tools.
+
 import gc
 import importlib.metadata
 import json
@@ -21,6 +23,9 @@ from accelerate.utils import (
     is_sdaa_available,
     is_xpu_available,
 )
+
+
+DRIVER_TIMEOUT_SECONDS = 5
 
 
 def empty_cache():
@@ -54,10 +59,11 @@ def get_nvidia_driver_version() -> str | None:
         output = subprocess.check_output(
             ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
             stderr=subprocess.DEVNULL,
+            timeout=DRIVER_TIMEOUT_SECONDS,
             text=True,
         )
         return output.strip().split("\n")[0]
-    except (subprocess.CalledProcessError, FileNotFoundError, IndexError):
+    except (subprocess.SubprocessError, OSError):
         return None
 
 
@@ -69,11 +75,12 @@ def get_amdgpu_driver_version() -> str | None:
         output = subprocess.check_output(
             ["amd-smi", "version"],
             stderr=subprocess.DEVNULL,
+            timeout=DRIVER_TIMEOUT_SECONDS,
             text=True,
         )
         if output.strip():
             return output.strip().replace("\n", " | ")
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.SubprocessError, OSError):
         pass
 
     # 2. Try rocm-smi --showdriverversion
@@ -81,12 +88,13 @@ def get_amdgpu_driver_version() -> str | None:
         output = subprocess.check_output(
             ["rocm-smi", "--showdriverversion"],
             stderr=subprocess.DEVNULL,
+            timeout=DRIVER_TIMEOUT_SECONDS,
             text=True,
         )
         for line in output.split("\n"):
             if "Driver version" in line:
                 return line.split(":")[-1].strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.SubprocessError, OSError):
         pass
 
     # 3. Try /sys/module/amdgpu/version (Linux kernel driver version)
@@ -109,13 +117,14 @@ def get_xpu_driver_version() -> str | None:
         output = subprocess.check_output(
             ["xpu-smi", "discovery"],
             stderr=subprocess.DEVNULL,
+            timeout=DRIVER_TIMEOUT_SECONDS,
             text=True,
         )
         for line in output.split("\n"):
             if "Driver Version" in line:
                 return line.split(":")[-1].strip()
         return None
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.SubprocessError, OSError):
         return None
 
 
@@ -126,13 +135,14 @@ def get_npu_driver_version() -> str | None:
         output = subprocess.check_output(
             ["npu-smi", "info", "-t", "board", "-i", "0"],
             stderr=subprocess.DEVNULL,
+            timeout=DRIVER_TIMEOUT_SECONDS,
             text=True,
         )
         for line in output.split("\n"):
             if "Software Version" in line:
                 return line.split()[-1].strip()
         return None
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.SubprocessError, OSError):
         return None
 
 
@@ -143,10 +153,11 @@ def get_mps_driver_version() -> str | None:
         output = subprocess.check_output(
             ["sw_vers", "-productVersion"],
             stderr=subprocess.DEVNULL,
+            timeout=DRIVER_TIMEOUT_SECONDS,
             text=True,
         )
         return output.strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.SubprocessError, OSError):
         return None
 
 

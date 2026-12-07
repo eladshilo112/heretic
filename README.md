@@ -1,4 +1,14 @@
-# THIS REPOSITORY HAS BEEN ARCHIVED. See https://github.com/p-e-w/heretic/issues/601 for more information.
+# Heretic | AI Nation community fork
+
+**[מגיעים מהסרטון? התחילו כאן בעברית](README.he.md)**
+
+[Upstream](https://github.com/p-e-w/heretic) was archived by its author ([announcement](https://github.com/p-e-w/heretic/issues/601)). This independent fork preserves [the archived revision](https://github.com/p-e-w/heretic/commit/cd315cbceb0232755a1e4402ac42a5ffb10398e1). It is not an official successor.
+
+**AI Nation changes, 2026-12-07** · External driver queries now time out after five seconds per command. Unavailable tools no longer interrupt diagnostics. Run `python tests/test_driver_probes.py -v` without ML dependencies to check the change. The upstream PyPI installation below does not select this fork.
+
+Original work by Philipp Emanuel Weidmann and contributors. [AGPL-3.0-or-later](LICENSE).
+
+---
 
 <div align="center">
 
